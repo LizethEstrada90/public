@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Jonis Bzar - Sistema Aesthetic de Abejas 🐝</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+</head>
+<body class="no-animations">
+    <!-- HEADER AESTHETIC -->
+    <header class="header-aesthetic">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-mascot" id="logo-header">
+                        <img src="jonis-logo.png" alt="Jonis Bzar" class="logo-personalizado">
+                    </div>
+                </div>
+                <nav class="main-nav">
+                    <button class="nav-btn active" data-section="dashboard">
+                        <span>📊</span> Dashboard
+                    </button>
+                    <button class="nav-btn" data-section="live">
+                        <span>📹</span> Live Ventas
+                    </button>
+                    <button class="nav-btn" data-section="ventas">
+                        <span>🛍️</span> Ventas
+                    </button>
+                    <button class="nav-btn" data-section="clientes">
+                        <span>👥</span> Clientes
+                    </button>
+                    <button class="nav-btn" data-section="recolectores">
+                        <span>🚚</span> Recolectores
+                    </button>
+                    <button class="nav-btn" data-section="historial">
+                        <span>📚</span> Historial
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="main-container">
+        <!-- SECCIÓN DASHBOARD -->
+        <section id="dashboard" class="section active">
+            <div class="container">
+                <h2 class="section-title">Dashboard Aesthetic 🐝</h2>
+                
+                <!-- Tarjetas de estadísticas -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <h3>Ventas del Día</h3>
+                            <p class="stat-value" id="ventasHoy">$0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-info">
+                            <h3>Ventas de la Semana</h3>
+                            <p class="stat-value" id="ventasSemana">$0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <h3>Total Clientes</h3>
+                            <p class="stat-value" id="totalClientes">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-info">
+                            <h3>Pedidos Pendientes</h3>
+                            <p class="stat-value" id="pedidosPendientes">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <h3>Pedidos Pagados</h3>
+                            <p class="stat-value" id="pedidosPagados">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráficas -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Ventas por Día 📈</h3>
+                        <canvas id="chartVentasDia"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Top Clientes 👑</h3>
+                        <canvas id="chartTopClientes"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Ventas por Recolector 🚚</h3>
+                        <canvas id="chartRecolectores"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Productos Más Vendidos 🌟</h3>
+                        <canvas id="chartProductos"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN LIVE DE VENTAS -->
+        <section id="live" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Live de Ventas 📹🛍️</h2>
+                    <div class="action-buttons">
+                        <button class="btn-aesthetic btn-danger" id="btnLimpiarCarritos" title="Limpiar todos los carritos">
+                            <span>🗑️</span> Limpiar Todo
+                        </button>
+                        <button class="btn-aesthetic btn-success" id="btnFinalizarLive">
+                            <span>✅</span> Finalizar Live
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista de carritos -->
+                <div class="carritos-container" id="carritosContainer">
+                    <!-- Los carritos se agregan aquí -->
+                </div>
+
+                <!-- Panel de agregar rápido (siempre al final) -->
+                <div class="panel-rapido panel-rapido-abajo">
+                    <div class="form-rapido">
+                        <div class="form-rapido-row-full">
+                            <input type="text" id="quickCliente" placeholder="👤 Nombre del Cliente" class="input-rapido input-full-largo">
+                            <button class="btn-aesthetic btn-success btn-add-cliente" id="btnAgregarClienteRapido">
+                                ➕
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN VENTAS -->
+        <section id="ventas" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Registro de Ventas 🛍️</h2>
+                    <div class="action-buttons">
+                        <button class="btn-aesthetic btn-primary" id="btnNuevaSemana">
+                            <span>✨</span> Crear Hoja Nueva
+                        </button>
+                        <button class="btn-aesthetic btn-info" id="btnGenerarHojasPagados">
+                            <span>📄</span> Hojas de Entrega
+                        </button>
+                        <button class="btn-aesthetic btn-success" id="btnAgregarVenta">
+                            <span>➕</span> Nueva Venta
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabla de ventas responsive -->
+                <div class="table-container">
+                    <table class="aesthetic-table" id="tablaVentas">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Recolector</th>
+                                <th>Grupo</th>
+                                <th>Producto</th>
+                                <th>Pago</th>
+                                <th>Paquetes</th>
+                                <th>Total</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ventasBody">
+                            <!-- Las ventas se agregan dinámicamente -->
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="6" style="text-align: right; font-weight: bold;">TOTAL:</td>
+                                <td colspan="2" style="font-weight: bold; color: var(--amber-dark);" id="totalVentas">$0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN CLIENTES -->
+        <section id="clientes" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Gestión de Clientes 👥</h2>
+                    <button class="btn-aesthetic btn-primary" id="btnAgregarCliente">
+                        <span>➕</span> Nuevo Cliente
+                    </button>
+                </div>
+
+                <div class="cards-grid" id="listaClientes">
+                    <!-- Los clientes se agregan dinámicamente -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN RECOLECTORES -->
+        <section id="recolectores" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Gestión de Recolectores 🚚</h2>
+                    <button class="btn-aesthetic btn-primary" id="btnAgregarRecolector">
+                        <span>➕</span> Nuevo Recolector
+                    </button>
+                </div>
+
+                <div class="cards-grid" id="listaRecolectores">
+                    <!-- Los recolectores se agregan dinámicamente -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN HISTORIAL -->
+        <section id="historial" class="section">
+            <div class="container">
+                <h2 class="section-title">Historial de Semanas 📚</h2>
+                <div id="listaHistorial" class="historial-container">
+                    <!-- El historial se agrega dinámicamente -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL AGREGAR CLIENTE -->
+    <div id="modalCliente" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nuevo Cliente 🐝</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="formCliente">
+                <div class="form-group">
+                    <label>Nombre del Cliente</label>
+                    <input type="text" id="nombreCliente" required>
+                </div>
+                <div class="form-group">
+                    <label>Tipo</label>
+                    <select id="tipoCliente" required>
+                        <option value="">Seleccionar...</option>
+                        <option value="Local">Local</option>
+                        <option value="Foráneo">Foráneo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Recolector</label>
+                    <select id="recolectorCliente" required>
+                        <option value="">Seleccionar recolector...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Grupo (automático)</label>
+                    <input type="text" id="grupoCliente" readonly>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-aesthetic btn-success">✨ Guardar</button>
+                    <button type="button" class="btn-aesthetic btn-danger close-modal">❌ Cerrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL AGREGAR RECOLECTOR -->
+    <div id="modalRecolector" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nuevo Recolector 🚚</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="formRecolector">
+                <div class="form-group">
+                    <label>Nombre del Recolector</label>
+                    <input type="text" id="nombreRecolector" required>
+                </div>
+                <div class="form-group">
+                    <label>Grupo</label>
+                    <input type="text" id="grupoRecolector" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-aesthetic btn-success">✨ Guardar</button>
+                    <button type="button" class="btn-aesthetic btn-danger close-modal">❌ Cerrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL AGREGAR VENTA -->
+    <div id="modalVenta" class="modal">
+        <div class="modal-content modal-wide">
+            <div class="modal-header">
+                <h3 id="tituloModalVenta">Nueva Venta 🛍️</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="formVenta">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Cliente</label>
+                        <select id="ventaCliente" required>
+                            <option value="">Seleccionar cliente...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Recolector</label>
+                        <select id="ventaRecolector" required>
+                            <option value="">Seleccionar recolector...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Grupo (automático)</label>
+                        <input type="text" id="ventaGrupo" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Paquetes</label>
+                        <input type="number" id="ventaPaquetes" min="0" placeholder="Ej: 3">
+                    </div>
+                    <div class="form-group">
+                        <label>Estado de Pago</label>
+                        <select id="ventaPago" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="PENDIENTE">PENDIENTE</option>
+                            <option value="PAGADO">PAGADO</option>
+                            <option value="NO REALIZÓ EL PAGO">NO REALIZÓ EL PAGO</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN DE PRODUCTOS -->
+                <div style="margin: 25px 0; padding: 20px; background: linear-gradient(145deg, #FFF9E7, #ffffff); border-radius: 16px; border: 2px solid #FFD54F;">
+                    <h4 style="color: var(--amber-dark); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                        🛒 Productos
+                    </h4>
+                    
+                    <!-- Formulario para agregar producto -->
+                    <div class="form-grid" style="margin-bottom: 15px;">
+                        <div class="form-group">
+                            <label>Nombre del Producto</label>
+                            <input type="text" id="nombreProducto" placeholder="Ej: Miel de abeja">
+                        </div>
+                        <div class="form-group">
+                            <label>Cantidad</label>
+                            <input type="number" id="cantidadProducto" min="1" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Precio Unitario</label>
+                            <input type="number" id="precioProducto" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end;">
+                            <button type="button" class="btn-aesthetic btn-success" id="btnAgregarProducto" style="width: 100%;">
+                                ➕ Agregar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Lista de productos agregados -->
+                    <div id="listaProductos" style="max-height: 200px; overflow-y: auto;">
+                        <p style="text-align: center; color: #999; padding: 20px;" id="msgSinProductos">
+                            No hay productos agregados
+                        </p>
+                    </div>
+
+                    <!-- Total de la venta -->
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #FFD54F; text-align: right;">
+                        <span style="font-size: 1.2rem; font-weight: bold; color: var(--amber-dark);">
+                            TOTAL: <span id="totalVentaModal">$0.00</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-aesthetic btn-success">✨ Guardar</button>
+                    <button type="button" class="btn-aesthetic btn-primary" id="btnGenerarImagenVenta">📸 Imagen</button>
+                    <button type="button" class="btn-aesthetic btn-info" id="btnImprimirTicket">🧾 Ticket</button>
+                    <button type="button" class="btn-aesthetic btn-danger close-modal">❌ Cerrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CARRITO DEL CLIENTE -->
+    <div id="modalCarrito" class="modal">
+        <div class="modal-content modal-carrito-mini">
+            <div class="modal-header-mini">
+                <span style="font-weight: 600; color: var(--amber-dark);">🛒 <span id="nombreClienteCarrito"></span></span>
+                <button class="close-modal" onclick="cerrarModal('modalCarrito')">&times;</button>
+            </div>
+            
+            <div class="modal-body-mini">
+                <!-- Formulario compacto -->
+                <input type="text" id="carritoProducto" placeholder="Producto" class="input-mini input-producto-largo">
+                <div class="row-mini">
+                    <input type="number" id="carritoCantidad" min="1" placeholder="Cant" class="input-num-mini">
+                    <input type="number" id="carritoPrecio" min="0" step="0.01" placeholder="$" class="input-num-mini">
+                    <button type="button" class="btn-add-mini" id="btnAgregarAlCarrito">➕</button>
+                </div>
+                
+                <!-- Lista con scroll fijo -->
+                <div class="lista-productos-mini" id="listaProductosCarrito">
+                    <p style="text-align: center; color: #999; padding: 10px; font-size: 0.85rem;">Sin productos</p>
+                </div>
+            </div>
+            
+            <div class="modal-footer-mini">
+                <div style="font-weight: 600; color: var(--amber-dark); margin-bottom: 8px;">
+                    TOTAL: <span id="totalCarrito">$0.00</span>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn-mini-action" id="btnGenerarImagen" title="Generar imagen para foráneos">📸</button>
+                    <button type="button" class="btn-mini-action" id="btnImprimirCarrito" title="Imprimir ticket para locales">🧾</button>
+                    <button type="button" class="btn-mini-action close-modal">✖️</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="firebase-config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
